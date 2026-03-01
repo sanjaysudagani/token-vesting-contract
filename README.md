@@ -1,29 +1,212 @@
 # Token Vesting Contract
 
-Production-style linear token vesting repository using Solidity, Foundry, Python, and GitHub Actions.
+Create a simple linear ERC-20 token vesting contract, test it with Foundry, and generate a vesting schedule CSV using Python.
 
-This project includes:
-- a linear ERC-20 vesting contract
-- Solidity tests with Foundry
-- a Python utility to generate a vesting schedule preview
-- CI automation for a DevOps-friendly delivery workflow
+This repository is designed to be useful for:
+- startup token vesting
+- team allocation vesting
+- advisor vesting
+- community or treasury token release planning
 
-## Features
+Supported platforms:
+- macOS / Linux
+- Windows with WSL 2
 
-- single-beneficiary linear vesting
-- immutable vesting configuration
-- `vestedAmount`, `releasable`, `releasableAt`, `remainingAllocation`, and `fundingShortfall` helpers
-- safe ERC-20 transfer handling for token release
-- Python vesting schedule export utility
-- GitHub Actions CI and `Makefile` automation for local and remote validation
+## What This Repository Includes
 
-## Tech Stack
+- Solidity token vesting contract
+- Foundry test suite
+- Python vesting schedule generator
+- GitHub Actions CI
+- `Makefile` for local DevOps workflow
+- `.env.example` for deployment configuration
 
-- Solidity `0.8.24`
+## Contract Overview
+
+The contract supports:
+- one ERC-20 token
+- one beneficiary
+- one linear vesting schedule
+- partial release after vesting starts
+- final release after vesting ends
+
+Useful view functions:
+- `vestedAmount(timestamp)`
+- `releasableAt(timestamp)`
+- `releasable()`
+- `remainingAllocation()`
+- `fundingShortfall()`
+
+## Beginner Method (macOS / Linux)
+
+1. Open repo on GitHub.
+2. Click `Code` -> `Download ZIP`.
+3. Extract ZIP.
+4. Open terminal in extracted folder.
+5. Run:
+
+```bash
+chmod +x easy_start.sh
+./easy_start.sh
+```
+
+What this does automatically:
+- checks required tools
+- checks Solidity formatting
+- runs Solidity lint checks
+- builds contracts
+- runs Foundry tests
+- validates Python script
+- creates sample output file
+
+Sample output file:
+
+```text
+output/sample-vesting-schedule.csv
+```
+
+CSV columns:
+- `step`
+- `timestamp_utc`
+- `elapsed_days`
+- `vested_amount_wei`
+- `vested_percent`
+
+## Manual Method (macOS / Linux)
+
+```bash
+cp .env.example .env
+make ci-local
+```
+
+## Manual Method (Windows)
+
+Use WSL 2, then run the same Linux commands inside WSL.
+
+## Prerequisites
+
 - Foundry
 - Python `3.10+`
-- GitHub Actions
-- Make
+- `make`
+
+Install Foundry:
+
+```bash
+curl -L https://foundry.paradigm.xyz | bash
+foundryup
+```
+
+## Local Commands
+
+Format:
+
+```bash
+make fmt
+```
+
+Lint:
+
+```bash
+make lint
+```
+
+Build:
+
+```bash
+make build
+```
+
+Test:
+
+```bash
+make test
+```
+
+Validate Python:
+
+```bash
+make pycheck
+```
+
+Generate vesting schedule CSV:
+
+```bash
+make schedule
+```
+
+Run full local CI flow:
+
+```bash
+make ci-local
+```
+
+## Python Vesting Schedule Generator
+
+Generate your own schedule file:
+
+```bash
+python3 scripts/vesting_schedule.py \
+  --total-allocation 1000000000000000000000 \
+  --start-date 2026-03-01 \
+  --duration-days 365 \
+  --interval-days 30 \
+  --output output/vesting-schedule.csv
+```
+
+Example:
+- total allocation = `1000` tokens with `18` decimals
+- vesting start date = `2026-03-01`
+- vesting duration = `365` days
+- one row every `30` days
+
+## Environment Variables
+
+Copy `.env.example` to `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Set these values:
+
+```env
+RPC_URL=https://your-rpc-endpoint
+PRIVATE_KEY=your_private_key_without_0x
+TOKEN_ADDRESS=0xYourTokenAddress
+BENEFICIARY_ADDRESS=0xYourBeneficiaryAddress
+START_TIMESTAMP=1772323200
+DURATION_SECONDS=31536000
+TOTAL_ALLOCATION_WEI=1000000000000000000000
+```
+
+What these mean:
+- `RPC_URL`: blockchain RPC endpoint
+- `PRIVATE_KEY`: deployer wallet private key without `0x`
+- `TOKEN_ADDRESS`: ERC-20 token contract address
+- `BENEFICIARY_ADDRESS`: receiver of vested tokens
+- `START_TIMESTAMP`: vesting start in Unix timestamp
+- `DURATION_SECONDS`: total vesting duration
+- `TOTAL_ALLOCATION_WEI`: total token amount in smallest unit
+
+## Deploy
+
+If `.env` is filled correctly:
+
+```bash
+chmod +x deploy.sh
+./deploy.sh
+```
+
+Or pass values directly:
+
+```bash
+./deploy.sh \
+  0xTokenAddress \
+  0xBeneficiaryAddress \
+  1772323200 \
+  31536000 \
+  1000000000000000000000
+```
 
 ## Project Structure
 
@@ -50,129 +233,29 @@ requirements.txt
 README.md
 ```
 
-## Prerequisites
-
-- Foundry
-- Python `3.10+`
-- `make`
-- macOS / Linux terminal, or Windows with WSL 2
-
-Install Foundry:
-
-```bash
-curl -L https://foundry.paradigm.xyz | bash
-foundryup
-```
-
-## Beginner Method (macOS / Linux)
-
-1. Open repo on GitHub.
-2. Click `Code` -> `Download ZIP`.
-3. Extract ZIP.
-4. Open terminal in extracted folder.
-5. Run:
-
-```bash
-chmod +x easy_start.sh
-./easy_start.sh
-```
-
-What this does:
-- checks local tool availability
-- runs formatting validation
-- runs Solidity lint checks
-- builds the contract
-- runs Solidity tests
-- validates Python scripts
-- generates a sample vesting schedule CSV in `output/`
-
-## Manual Method (macOS / Linux)
-
-```bash
-cp .env.example .env
-make ci-local
-```
-
-## Manual Method (Windows)
-
-Use WSL 2 for Foundry-based workflows. Then run the same Linux commands inside WSL.
-
-## Environment Variables
-
-Copy `.env.example` to `.env` and set:
-
-```env
-RPC_URL=https://your-rpc-endpoint
-PRIVATE_KEY=your_private_key_without_0x
-TOKEN_ADDRESS=0xYourTokenAddress
-BENEFICIARY_ADDRESS=0xYourBeneficiaryAddress
-START_TIMESTAMP=1772323200
-DURATION_SECONDS=31536000
-TOTAL_ALLOCATION_WEI=1000000000000000000000
-```
-
-## Local DevOps Commands
-
-```bash
-make lint
-make build
-make test
-make pycheck
-make schedule
-make ci-local
-```
-
-## Python Utility
-
-Generate a vesting schedule preview:
-
-```bash
-python3 scripts/vesting_schedule.py \
-  --total-allocation 1000000000000000000000 \
-  --start-date 2026-03-01 \
-  --duration-days 365 \
-  --interval-days 30 \
-  --output output/vesting-schedule.csv
-```
-
-Example CSV columns:
-- `step`
-- `timestamp_utc`
-- `elapsed_days`
-- `vested_amount_wei`
-- `vested_percent`
-
-## Deploy
-
-If `.env` contains all required values:
-
-```bash
-chmod +x deploy.sh
-./deploy.sh
-```
-
-Or pass constructor arguments directly:
-
-```bash
-./deploy.sh 0xTokenAddress 0xBeneficiaryAddress 1772323200 31536000 1000000000000000000000
-```
-
 ## CI
 
-GitHub Actions runs:
+GitHub Actions automatically runs:
 - `forge fmt --check`
 - `forge lint`
 - `forge build`
-- `forge test -vv`
+- `forge test --force -vv`
 - `python3 -m py_compile scripts/*.py`
-- sample Python schedule generation
+- sample schedule generation
 
-## Security Notes
+## Important
 
-- audit before production deployment
-- do not commit `.env`
-- verify token address, beneficiary, start timestamp, duration, and allocation before deployment
-- ensure the vesting contract is funded with enough tokens before calling `release`
+- This project does not deploy automatically by itself.
+- You must fund the vesting contract with tokens before `release()` can work.
+- If the contract balance is lower than remaining vested tokens, `fundingShortfall()` shows the missing amount.
+- Never commit `.env`.
+
+## Security
+
+- audit before production use
+- verify constructor values carefully
+- protect deployer private keys
+- test on testnet before mainnet
 
 ## License
 
