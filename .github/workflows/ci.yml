@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check formatting
+        run: forge fmt --check
+
+      - name: Run lint checks
+        run: forge lint
+
+      - name: Build contracts
+        run: forge build
+
+      - name: Run tests
+        run: forge test --force -vv
+
+      - name: Validate Python scripts
+        run: python3 -m py_compile scripts/*.py
+
+      - name: Generate sample vesting schedule
+        run: |
+          mkdir -p output
+          python3 scripts/vesting_schedule.py \
+            --total-allocation 1000000000000000000000 \
+            --start-date 2026-03-01 \
+            --duration-days 365 \
+            --interval-days 30 \
+            --output output/sample-vesting-schedule.csv

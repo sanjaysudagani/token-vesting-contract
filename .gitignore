@@ -1,0 +1,15 @@
+# Foundry build output
+cache/
+out/
+broadcast/
+
+# Python
+__pycache__/
+*.pyc
+
+# Local files
+.env
+output/
+
+# OS files
+.DS_Store
